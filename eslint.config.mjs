@@ -26,6 +26,10 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
+              sourceTag: 'layer:shared',
+              onlyDependOnLibsWithTags: ['layer:shared'],
+            },
+            {
               sourceTag: 'layer:contract',
               onlyDependOnLibsWithTags: ['layer:contract'],
             },
@@ -35,11 +39,11 @@ export default [
             },
             {
               sourceTag: 'layer:api',
-              onlyDependOnLibsWithTags: ['layer:contract', 'layer:domain', 'layer:api'],
+              onlyDependOnLibsWithTags: ['layer:contract', 'layer:domain', 'layer:shared', 'layer:api'],
             },
             {
               sourceTag: 'layer:ui',
-              onlyDependOnLibsWithTags: ['layer:contract', 'layer:domain', 'layer:ui'],
+              onlyDependOnLibsWithTags: ['layer:contract', 'layer:domain', 'layer:shared', 'layer:ui'],
             },
             {
               sourceTag: 'runtime:agnostic',
