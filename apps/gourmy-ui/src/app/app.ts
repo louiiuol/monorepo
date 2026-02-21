@@ -13,10 +13,18 @@ export class App {
   protected title = 'gourmy-ui';
   protected readonly apiMessage = signal('API non testee.');
   protected readonly apiStatsMessage = signal('Stats serveur non chargees.');
+  protected readonly isLoading = signal(false);
+  protected readonly apiStats = signal<{
+    uptimeSeconds: number;
+    memory: { rss: number; heapTotal: number; heapUsed: number };
+    timestamp: string;
+  } | null>(null);
 
   protected async loadApiStatus(): Promise<void> {
+    this.isLoading.set(true);
     this.apiMessage.set('Chargement...');
     this.apiStatsMessage.set('Chargement...');
+    this.apiStats.set(null);
 
     try {
       const [health, stats] = await Promise.all([
@@ -25,13 +33,22 @@ export class App {
       ]);
 
       this.apiMessage.set(`${health.message} (${health.timestamp})`);
-      this.apiStatsMessage.set(
-        `Uptime: ${formatUptime(stats.uptimeSeconds)} | RSS: ${formatBytes(stats.memory.rss)} | Heap: ${formatBytes(stats.memory.heapUsed)} / ${formatBytes(stats.memory.heapTotal)} (${stats.timestamp})`
-      );
+      this.apiStats.set(stats);
+      this.apiStatsMessage.set(`Stats mises a jour (${stats.timestamp}).`);
     } catch {
       this.apiMessage.set('API indisponible. Verifie que gourmy-api tourne.');
       this.apiStatsMessage.set('Impossible de recuperer les stats serveur.');
+    } finally {
+      this.isLoading.set(false);
     }
+  }
+
+  protected formatBytes(bytes: number): string {
+    return formatBytes(bytes);
+  }
+
+  protected formatUptime(totalSeconds: number): string {
+    return formatUptime(totalSeconds);
   }
 }
 

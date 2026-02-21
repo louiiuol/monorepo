@@ -1,0 +1,9 @@
+{
+  "tailwindCSS.experimental.configFile": "apps/gourmy-ui/src/styles.scss",
+  "tailwindCSS.includeLanguages": {
+    "angular-html": "html"
+  },
+  "editor.quickSuggestions": {
+    "strings": "on"
+  }
+}

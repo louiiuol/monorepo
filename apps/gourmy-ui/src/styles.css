@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/100.css";
+@import "@fontsource/poppins/200.css";
+@import "@fontsource/poppins/300.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/poppins/800.css";
+@import "@fontsource/poppins/900.css";
+@import "@fontsource/poppins/100-italic.css";
+@import "@fontsource/poppins/200-italic.css";
+@import "@fontsource/poppins/300-italic.css";
+@import "@fontsource/poppins/400-italic.css";
+@import "@fontsource/poppins/500-italic.css";
+@import "@fontsource/poppins/600-italic.css";
+@import "@fontsource/poppins/700-italic.css";
+@import "@fontsource/poppins/800-italic.css";
+@import "@fontsource/poppins/900-italic.css";
+
+@source "../../../apps/**/*.{html,ts}";
+@source "../../../libs/**/*.{html,ts}";
+
+@theme {
+  --font-sans: "Poppins", "Avenir Next", "Segoe UI", sans-serif;
+  --color-brand-50: #f2fbfa;
+  --color-brand-100: #d6f4f1;
+  --color-brand-500: #1f8f82;
+  --color-brand-700: #10675e;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 8% 12%, #fff4d6 0, transparent 28%),
+    radial-gradient(circle at 92% 4%, #dff8f4 0, transparent 24%),
+    linear-gradient(180deg, #f8fafc 0%, #eef5f5 100%);
+  color: red;
+}
+
+*,
+*::before,
+*::after {
+  font-family: inherit;
+}

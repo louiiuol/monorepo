@@ -20,7 +20,7 @@
             "input": "apps/gourmy-ui/public"
           }
         ],
-        "styles": ["apps/gourmy-ui/src/styles.scss"],
+        "styles": ["apps/gourmy-ui/src/styles.css"],
         "server": "apps/gourmy-ui/src/main.server.ts",
         "ssr": {
           "entry": "apps/gourmy-ui/src/server.ts"
