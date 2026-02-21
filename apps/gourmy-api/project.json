@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gourmy-api/src",
   "projectType": "application",
-  "tags": [],
+  "tags": ["runtime:server"],
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
@@ -13,7 +13,7 @@
         "platform": "node",
         "outputPath": "dist/apps/gourmy-api",
         "format": ["cjs"],
-        "bundle": false,
+        "bundle": true,
         "main": "apps/gourmy-api/src/main.ts",
         "tsConfig": "apps/gourmy-api/tsconfig.app.json",
         "assets": ["apps/gourmy-api/src/assets"],

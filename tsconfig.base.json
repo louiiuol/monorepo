@@ -18,7 +18,9 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-
+      "@shared/trpc": [
+        "libs/shared/trpc/src/index.ts"
+      ]
     }
   },
   "exclude": [

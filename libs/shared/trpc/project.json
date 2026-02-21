@@ -1,0 +1,12 @@
+{
+  "name": "shared-trpc",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/trpc/src",
+  "projectType": "library",
+  "tags": [
+    "scope:shared",
+    "layer:contract",
+    "runtime:agnostic"
+  ],
+  "targets": {}
+}

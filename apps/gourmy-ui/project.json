@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/gourmy-ui/src",
-  "tags": [],
+  "tags": ["runtime:web"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -54,6 +54,9 @@
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
+      "options": {
+        "proxyConfig": "apps/gourmy-ui/proxy.conf.json"
+      },
       "configurations": {
         "production": {
           "buildTarget": "gourmy-ui:build:production"

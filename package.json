@@ -3,7 +3,17 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "generate:module": "node tools/generators/create-module.mjs"
+    "generate:module": "node tools/generators/create-module.mjs",
+    "dev:ui": "nx serve gourmy-ui --configuration=development",
+    "dev:api": "nx serve gourmy-api --configuration=development",
+    "dev": "nx run-many -t serve -p gourmy-ui,gourmy-api --configuration=development --parallel=2",
+    "prod:ui": "nx serve gourmy-ui --configuration=production",
+    "prod:api": "nx serve gourmy-api --configuration=production",
+    "prod": "nx run-many -t serve -p gourmy-ui,gourmy-api --configuration=production --parallel=2",
+    "build:ui:dev": "nx build gourmy-ui --configuration=development",
+    "build:api:dev": "nx build gourmy-api --configuration=development",
+    "build:ui:prod": "nx build gourmy-ui --configuration=production",
+    "build:api:prod": "nx build gourmy-api --configuration=production"
   },
   "private": true,
   "devDependencies": {
@@ -56,6 +66,8 @@
     "@angular/platform-server": "~21.1.0",
     "@angular/router": "~21.1.0",
     "@angular/ssr": "~21.1.0",
+    "@trpc/client": "^11.10.0",
+    "@trpc/server": "^11.10.0",
     "express": "^4.21.2",
     "rxjs": "~7.8.0"
   }
