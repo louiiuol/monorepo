@@ -4,11 +4,15 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/gourmy-ui/src",
-  "tags": ["runtime:web"],
+  "tags": [
+    "runtime:web"
+  ],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/gourmy-ui",
         "browser": "apps/gourmy-ui/src/main.ts",
@@ -20,7 +24,9 @@
             "input": "apps/gourmy-ui/public"
           }
         ],
-        "styles": ["apps/gourmy-ui/src/styles.css"],
+        "styles": [
+          "apps/gourmy-ui/src/styles.css"
+        ],
         "server": "apps/gourmy-ui/src/main.server.ts",
         "ssr": {
           "entry": "apps/gourmy-ui/src/server.ts"
