@@ -1,4 +1,8 @@
 import nx from '@nx/eslint-plugin';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const localRules = require('./eslint-local-rules.cjs');
 
 export default [
   ...nx.configs['flat/base'],
@@ -9,6 +13,11 @@ export default [
   },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    plugins: {
+      'local-rules': {
+        rules: localRules,
+      },
+    },
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -47,7 +56,50 @@ export default [
           ],
         },
       ],
+      '@typescript-eslint/no-namespace': 'off',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      'lines-between-class-members': [
+        'error',
+        'always',
+        { exceptAfterSingleLine: true },
+      ],
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        {
+          assertionStyle: 'as',
+          objectLiteralTypeAssertions: 'never',
+        },
+      ],
+      'no-else-return': ['error'],
+      curly: ['error'],
     },
+  },
+  {
+    files: [
+      '**/repositories/*.ts',
+      '**/providers/*.ts',
+      '**/*.repository.ts',
+      '**/*.provider.ts',
+    ],
+    rules: {
+      'local-rules/no-this-in-object-methods': ['error'],
+    },
+  },
+  {
+    files: ['**/*.spec.ts'],
+    languageOptions: {
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        expect: 'readonly',
+        vi: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+      },
+    },
+    rules: {},
   },
   {
     files: [

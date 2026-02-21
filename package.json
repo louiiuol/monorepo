@@ -74,6 +74,8 @@
     "@trpc/client": "^11.10.0",
     "@trpc/server": "^11.10.0",
     "express": "^4.21.2",
+    "prettier-plugin-organize-attributes": "^1.0.0",
+    "prettier-plugin-tailwindcss": "^0.7.2",
     "rxjs": "~7.8.0"
   }
 }
