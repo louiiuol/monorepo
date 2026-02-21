@@ -1,9 +1,76 @@
 {
-  "tailwindCSS.experimental.configFile": "apps/gourmy-ui/src/styles.scss",
+  "typescript.preferences.importModuleSpecifier": "project-relative",
+  "prettier.requireConfig": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "eslint.useFlatConfig": true,
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "html"
+  ],
+
+  "tailwindCSS.experimental.configFile": {
+    "apps/gourmy-ui/src/styles.css": "apps/gourmy-ui/src/**"
+  },
   "tailwindCSS.includeLanguages": {
     "angular-html": "html"
   },
+  "tailwindCSS.classAttributes": [
+    "class",
+    "className",
+    "ngClass"
+  ],
+  "tailwindCSS.experimental.classRegex": [
+    ["host:\\s*\\{\\s*class:\\s*['\"`]([^'\"]*)['\"`]"]
+  ],
+  "emmet.triggerExpansionOnTab": true,
+
   "editor.quickSuggestions": {
     "strings": "on"
+  },
+  "editor.renderWhitespace": "trailing",
+  "editor.codeActionsOnSave": {
+    "source.addMissingImports": "explicit",
+    "source.organizeImports": "explicit",
+    "source.fixAll.eslint": "explicit"
+  },
+  "editor.formatOnSave": true,
+
+  "files.exclude": {
+    "**/.git": true,
+    "**/.nx": true,
+    "**/.DS_Store": true
+  },
+  "files.watcherExclude": {
+    "**/dist": true,
+    "**/archives/**": true,
+    "**/.nx": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/*/**": true,
+    "**/tmp/**": true,
+    "**/.angular/**": true
+  },
+  "search.exclude": {
+    "**/dist": true,
+    "**/archives/**": true,
+    "**/.nx": true,
+    "**/node_modules": true,
+    "**/tmp/**": true,
+    "**/*.d.ts": true,
+    "**/*.d.ts.map": true,
+    "**/.angular/**": true
   }
 }
