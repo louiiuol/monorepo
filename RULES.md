@@ -35,6 +35,31 @@
 - Public APIs (functions, services, providers, repositories, schemas) should have stable, explicit names and predictable return types.
 - For non-trivial logic, add concise tests that document expected behavior.
 
+## JSDoc
+
+- Every `class`, `function` (including methods), and `variable` (`const` / `let` / `var`) must have a JSDoc block placed immediately above its declaration.
+- JSDoc is mandatory for both exported and non-exported symbols.
+- Each JSDoc block must include:
+  - a clear purpose/description (what it does and why it exists),
+  - usage context (where/how to use it),
+  - limits/constraints (boundaries, assumptions, side effects, performance implications).
+- Function/method JSDoc must include:
+  - one `@param` per parameter (expected format, allowed values/range, defaults when relevant),
+  - `@returns` (returned value meaning and shape),
+  - `@throws` when an error can be raised,
+  - `@example` with at least one realistic usage snippet for non-trivial logic.
+- Class JSDoc must include:
+  - responsibility and scope,
+  - lifecycle/state invariants when applicable,
+  - usage notes and important limits.
+- Variable JSDoc must include:
+  - role/purpose in the module,
+  - allowed values/units/format when relevant,
+  - mutability expectations and constraints when relevant.
+- Do not write empty/placeholder documentation (`TODO`, `TBD`, `coming soon`) in committed code.
+- JSDoc must describe behavior, not restate the TypeScript type without added meaning.
+- Any behavioral change in a touched symbol must update its JSDoc in the same commit.
+
 ## Testing & Coverage
 
 - Every new or modified business rule must be covered by automated tests.

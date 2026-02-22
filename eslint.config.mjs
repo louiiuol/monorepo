@@ -76,6 +76,7 @@ export default [
       ],
       'no-else-return': ['error'],
       curly: ['error'],
+      'local-rules/require-complete-jsdoc': ['error'],
     },
   },
   {
