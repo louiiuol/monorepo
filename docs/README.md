@@ -8,6 +8,7 @@ Use this folder as the source of truth for workspace usage and contribution.
 - Commands reference: `docs/commands.md`
 - Workspace structure: `docs/workspace-structure.md`
 - Module generator: `docs/module-generator.md`
+- WUI generator: `docs/wui-generator.md`
 - Contribution guide: `docs/contributing.md`
 - Project catalog: `docs/projects.md`
 

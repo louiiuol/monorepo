@@ -7,7 +7,7 @@ This library was generated with [Nx](https://nx.dev).
 Use WUI Docs to preview all icons:
 
 ```bash
-pnpm dev:wui-docs
+pnpm wui-docs:serve
 ```
 
 Then open `/icons` in the docs app.

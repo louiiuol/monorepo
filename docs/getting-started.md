@@ -16,23 +16,26 @@ pnpm install
 Run both frontend and backend:
 
 ```bash
-pnpm dev
+pnpm grm:serve
 ```
 
 Run each app independently:
 
 ```bash
-pnpm dev:ui
-pnpm dev:api
+pnpm grm-ui:serve
+pnpm grm-api:serve
+pnpm wui-docs:serve
 ```
 
 ## Build
 
 ```bash
-pnpm build:ui:dev
-pnpm build:api:dev
-pnpm build:ui:prod
-pnpm build:api:prod
+pnpm grm-ui:build
+pnpm grm-api:build
+pnpm wui-docs:build
+pnpm grm-ui:build:prod
+pnpm grm-api:build:prod
+pnpm wui-docs:build:prod
 ```
 
 ## Discover Workspace Projects

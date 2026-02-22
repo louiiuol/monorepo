@@ -3,17 +3,31 @@
 ## Package Scripts
 
 ```bash
-pnpm generate:module
-pnpm dev
-pnpm dev:ui
-pnpm dev:api
-pnpm prod
-pnpm prod:ui
-pnpm prod:api
-pnpm build:ui:dev
-pnpm build:api:dev
-pnpm build:ui:prod
-pnpm build:api:prod
+pnpm ws:generate:module
+pnpm ws:generate:wui
+pnpm ws:generate:icon
+pnpm ws:serve:icons-preview
+pnpm grm:serve
+pnpm grm-ui:serve
+pnpm grm-api:serve
+pnpm wui-docs:serve
+pnpm grm:serve:prod
+pnpm grm-ui:serve:prod
+pnpm grm-api:serve:prod
+pnpm grm-ui:build
+pnpm grm-api:build
+pnpm wui-docs:build
+pnpm grm-ui:build:prod
+pnpm grm-api:build:prod
+pnpm wui-docs:build:prod
+```
+
+## WUI Generator
+
+```bash
+pnpm ws:generate:wui component surface-card
+pnpm ws:generate:wui directive autofocus
+pnpm ws:generate:wui pipe money-format
 ```
 
 ## Nx Common Commands

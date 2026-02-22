@@ -6,7 +6,7 @@ Main workspace for all current and future projects.
 
 ```bash
 pnpm install
-pnpm dev
+pnpm grm:serve
 npx nx graph
 ```
 
@@ -17,6 +17,7 @@ npx nx graph
 - Commands: `docs/commands.md`
 - Workspace map: `docs/workspace-structure.md`
 - Module generator: `docs/module-generator.md`
+- WUI generator: `docs/wui-generator.md`
 - Contribution flow: `docs/contributing.md`
 - Project catalog and roadmap: `docs/projects.md`
 

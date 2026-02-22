@@ -3,13 +3,13 @@
 The workspace includes a custom generator:
 
 ```bash
-pnpm generate:module
+pnpm ws:generate:module
 ```
 
 Non-interactive mode:
 
 ```bash
-pnpm generate:module <module-name> --layers=shared,api,ui
+pnpm ws:generate:module <module-name> --layers=shared,api,ui
 ```
 
 ## What It Generates

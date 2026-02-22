@@ -640,12 +640,12 @@ function validateKebabCase(value, label) {
 
 function printUsage() {
   console.log(`🧭 Usage:
-  pnpm generate:icon
-  pnpm generate:icon --name=<icon-name> --category=<category> --svg='<svg ...>'
-  pnpm generate:icon --name=<icon-name> --category=<category> --svg-file=path/to/icon.svg
-  pnpm generate:icon --sync
-  pnpm generate:icon --preview
-  pnpm generate:icon --serve [--port=4302]
+  pnpm ws:generate:icon
+  pnpm ws:generate:icon --name=<icon-name> --category=<category> --svg='<svg ...>'
+  pnpm ws:generate:icon --name=<icon-name> --category=<category> --svg-file=path/to/icon.svg
+  pnpm ws:generate:icon --sync
+  pnpm ws:generate:icon --preview
+  pnpm ws:generate:icon --serve [--port=4302]
 
 Interactive prompts (default):
   1) name
