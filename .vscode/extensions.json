@@ -5,5 +5,8 @@
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "ms-playwright.playwright"
+  ],
+  "unwantedRecommendations": [
+    "rvest.vs-code-prettier-eslint"
   ]
 }
