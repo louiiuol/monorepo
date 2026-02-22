@@ -11,6 +11,7 @@ Non-interactive mode:
 ```bash
 pnpm ws:generate:wui <type> <name>
 pnpm ws:generate:wui --type=<component|directive|pipe> --name=<name>
+pnpm ws:generate:wui --type=<component|directive|pipe> --name=<name> --description="..."
 ```
 
 Examples:
@@ -19,14 +20,22 @@ Examples:
 pnpm ws:generate:wui component surface-card
 pnpm ws:generate:wui directive autofocus
 pnpm ws:generate:wui pipe money-format
+pnpm ws:generate:wui component button --description="Primary action button"
+pnpm ws:generate:wui directive autofocus --description="Adds focus behavior."
 ```
+
+## Interactive Inputs
+
+- Type (`component`, `directive`, `pipe`)
+- Name (`kebab-case`)
+- Description (optional), injected into generated artifact JSDoc and displayed in the overview note for `component`, `directive`, and `pipe`
 
 ## What It Generates
 
 - Library artifact folder:
   - `libs/ui/wui/src/lib/<type>s/<name>/<name>.<type>.ts`
   - `libs/ui/wui/src/lib/<type>s/<name>/<name>.<type>.spec.ts`
-  - `libs/ui/wui/src/lib/<type>s/<name>/<name>.component.scss` (component only)
+- Component generation does not create a CSS/SCSS file by default.
 - NgDoc architecture inside the artifact folder:
   - `libs/ui/wui/src/lib/<type>s/<name>/doc/ng-doc.page.ts`
   - `libs/ui/wui/src/lib/<type>s/<name>/doc/demos/demo-<name>.component.ts`
@@ -36,6 +45,8 @@ pnpm ws:generate:wui pipe money-format
 - NgDoc page metadata:
   - auto-import of `../../ng-doc.category`
   - `category` field set automatically on generated page
+  - component playground renders a single selector variant (instead of all selectors)
+  - generated overview tab lists available selectors above the playground
 - NgDoc category bootstrap (if missing):
   - `libs/ui/wui/src/lib/<type>s/ng-doc.category.ts`
 - Sidebar structure:

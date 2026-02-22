@@ -86,7 +86,9 @@
   "files.exclude": {
     "**/.git": true,
     "**/.nx": true,
-    "**/.DS_Store": true
+    "**/.DS_Store": true,
+    "tmp": true,
+    "ng-doc": true
   },
   "files.watcherExclude": {
     "**/dist": true,
@@ -96,7 +98,8 @@
     "**/.git/subtree-cache/**": true,
     "**/node_modules/*/**": true,
     "**/tmp/**": true,
-    "**/.angular/**": true
+    "**/.angular/**": true,
+    "ng-doc": true
   },
   "search.exclude": {
     "**/dist": true,
@@ -106,6 +109,7 @@
     "**/tmp/**": true,
     "**/*.d.ts": true,
     "**/*.d.ts.map": true,
-    "**/.angular/**": true
+    "**/.angular/**": true,
+    "ng-doc": true
   }
 }

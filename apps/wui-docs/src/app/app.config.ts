@@ -1,3 +1,4 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 import {
   provideHttpClient,
   withInterceptorsFromDi,
@@ -21,10 +22,8 @@ import {
   provideSearchEngine,
 } from "@ng-doc/app";
 import { NG_DOC_SHIKI_THEME } from "@ng-doc/app/tokens";
-import {
-  NG_DOC_ROUTING,
-  provideNgDocContext,
-} from "../../../../ng-doc/wui-docs";
+import { provideNgDocContext } from "../../../../ng-doc/wui-docs/context";
+import { NG_DOC_ROUTING } from "../../../../ng-doc/wui-docs/routes";
 
 export const appConfig: ApplicationConfig = {
   providers: [

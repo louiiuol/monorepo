@@ -34,11 +34,16 @@ const force = hasFlag(args, "--force");
 const positionalArgs = readPositionalArgs(args);
 const rawType = readOption(args, "--type") ?? positionalArgs[0];
 const rawName = readOption(args, "--name") ?? positionalArgs[1];
+const rawDescription = readOption(args, "--description");
 
 assertWorkspaceLayout();
 
-const resolvedInput = await resolveInput(rawType, rawName);
-const context = buildContext(resolvedInput.type, resolvedInput.name);
+const resolvedInput = await resolveInput(rawType, rawName, rawDescription);
+const context = buildContext(
+  resolvedInput.type,
+  resolvedInput.name,
+  resolvedInput.description,
+);
 ensureGenerationCanRun(context, force);
 
 generateLibraryArtifact(context, force);
@@ -47,9 +52,6 @@ generateNgDocSkeleton(context, force);
 console.log(`\n✅ WUI ${context.type} generated.`);
 console.log(`📦 Artifact: ${toWorkspacePath(context.artifactFilePath)}`);
 console.log(`🧪 Test: ${toWorkspacePath(context.artifactSpecFilePath)}`);
-if (context.type === "component") {
-  console.log(`🎨 Style: ${toWorkspacePath(context.artifactStyleFilePath)}`);
-}
 console.log(`📚 NgDoc page: ${toWorkspacePath(context.ngDocPageFilePath)}`);
 console.log(`🧩 Demo: ${toWorkspacePath(context.demoFilePath)}`);
 console.log(
@@ -74,9 +76,10 @@ function assertWorkspaceLayout() {
   }
 }
 
-async function resolveInput(typeArg, nameArg) {
+async function resolveInput(typeArg, nameArg, descriptionArg) {
   const type = normalizeType(typeArg);
   const name = normalizeName(nameArg);
+  const description = normalizeDescription(descriptionArg);
 
   if (typeArg && !type) {
     fail(
@@ -91,14 +94,26 @@ async function resolveInput(typeArg, nameArg) {
   }
 
   if (type && name) {
-    return { type, name };
+    return {
+      type,
+      name,
+      description: description ?? buildDefaultDescription(type),
+    };
   }
 
   const rl = createInterface({ input, output });
   try {
+    const resolvedType = type ?? (await askType(rl));
+    const resolvedName = name ?? (await askName(rl));
+    const resolvedDescription =
+      description ??
+      (await askDescription(rl)) ??
+      buildDefaultDescription(resolvedType);
+
     return {
-      type: type ?? (await askType(rl)),
-      name: name ?? (await askName(rl)),
+      type: resolvedType,
+      name: resolvedName,
+      description: resolvedDescription,
     };
   } finally {
     rl.close();
@@ -106,7 +121,7 @@ async function resolveInput(typeArg, nameArg) {
 }
 
 async function askType(rl) {
-  console.log("\n1/2 Type to generate:");
+  console.log("\nType to generate:");
   for (const [index, type] of GENERATOR_TYPES.entries()) {
     console.log(`  ${index + 1}) ${type}`);
   }
@@ -129,7 +144,7 @@ async function askType(rl) {
 
 async function askName(rl) {
   while (true) {
-    const answer = (await rl.question("2/2 Name (kebab-case): ")).trim();
+    const answer = (await rl.question("Name (kebab-case): ")).trim();
     const name = normalizeName(answer);
 
     if (name) {
@@ -142,7 +157,13 @@ async function askName(rl) {
   }
 }
 
-function buildContext(type, name) {
+async function askDescription(rl) {
+  const answer = await rl.question("Description (JSDoc, optionnel): ");
+
+  return normalizeDescription(answer);
+}
+
+function buildContext(type, name, description) {
   const baseName = name.replace(/^wui-/, "");
   const typeFolderName = FOLDER_BY_TYPE[type];
   const typePascalName = toPascalCase(type);
@@ -159,6 +180,10 @@ function buildContext(type, name) {
   const keywordBase = `${entityPascalName}${typePascalName}`;
   const routePath = `${baseName}`;
   const playgroundName = `${entityPascalName}Playground`;
+  const componentSelectors = type === "component" ? [selectorTagName] : [];
+  const componentSelectorExpression = componentSelectors.join(", ");
+  const playgroundSelector = componentSelectors[0] ?? selectorTagName;
+  const artifactDescription = description ?? buildDefaultDescription(type);
 
   const docRootPath = resolve(artifactDirPath, "doc");
   const tabsRootPath = resolve(docRootPath, "tabs");
@@ -174,10 +199,6 @@ function buildContext(type, name) {
     typeFolderName,
     "ng-doc.category.ts",
   );
-  const artifactStyleFilePath = resolve(
-    artifactDirPath,
-    `${baseName}.component.scss`,
-  );
 
   const ngDocPageFilePath = resolve(docRootPath, "ng-doc.page.ts");
   const demoFilePath = resolve(demosRootPath, demoFileName);
@@ -186,7 +207,6 @@ function buildContext(type, name) {
   const tabsRequirementsFilePath = resolve(tabsRootPath, "requirements.md");
 
   const artifactSourceRelativePath = `../../${artifactFileStem}.ts`;
-  const artifactStyleRelativePath = `../../${baseName}.component.scss`;
   const artifactJSDocPath = `${toWorkspacePath(artifactFilePath)}#${artifactClassName}`;
 
   const legacyArtifactFilePaths = [
@@ -214,13 +234,16 @@ function buildContext(type, name) {
     entityPascalName,
     selectorTagName,
     selectorCamelName,
+    componentSelectors,
+    componentSelectorExpression,
+    artifactDescription,
+    playgroundSelector,
     artifactClassName,
     artifactDirPath,
     artifactFileStem,
     artifactFilePath,
     artifactSpecFilePath,
     categoryFilePath,
-    artifactStyleFilePath,
     barrelFilePath: resolve(wuiLibraryRoot, typeFolderName, "index.ts"),
     barrelExportLine: `export * from "./${baseName}/${artifactFileStem}";`,
     legacyBarrelExportLines: [
@@ -240,7 +263,6 @@ function buildContext(type, name) {
     tabsSourcesFilePath,
     tabsRequirementsFilePath,
     artifactSourceRelativePath,
-    artifactStyleRelativePath,
     artifactJSDocPath,
     playgroundName,
     legacyArtifactFilePaths,
@@ -259,10 +281,6 @@ function ensureGenerationCanRun(context, force) {
     context.tabsSourcesFilePath,
     context.tabsRequirementsFilePath,
   ];
-
-  if (context.type === "component") {
-    filesToCheck.push(context.artifactStyleFilePath);
-  }
 
   for (const path of filesToCheck) {
     if (existsSync(path) && !force) {
@@ -296,10 +314,6 @@ function generateLibraryArtifact(context, force) {
   writeFile(context.artifactFilePath, buildArtifactTemplate(context));
   writeFile(context.artifactSpecFilePath, buildArtifactSpecTemplate(context));
 
-  if (context.type === "component") {
-    writeFile(context.artifactStyleFilePath, buildComponentStyleTemplate(context));
-  }
-
   ensureBarrelExport(
     context.barrelFilePath,
     context.barrelExportLine,
@@ -331,61 +345,17 @@ function ensureNgDocCategoryFile(context) {
 }
 
 function buildArtifactTemplate(context) {
-  if (context.type === "component" && context.baseName === "button") {
-    return `import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  input,
-} from "@angular/core";
-
-export type WuiButtonAppearance =
-  | "basic"
-  | "flat"
-  | "stroked"
-  | "icon"
-  | "icon-stroked"
-  | "fab";
-
-@Component({
-  selector: "wui-button, button[wui-button], a[wui-button]",
-  standalone: true,
-  host: {
-    class:
-      "inline-flex items-center justify-center gap-2 overflow-hidden rounded-md border border-transparent",
-    "[attr.data-color]": "color()",
-    "[attr.data-size]": "size()",
-    "[attr.data-rounded]": "rounded()",
-    "[attr.data-disabled]": "disabled()",
-    "[attr.data-appearance]": "appearance()",
-    "[class.w-full]": "full()",
-    "[attr.type]": "type()",
-  },
-  template: \`<ng-content />\`,
-  styleUrls: ["./button.component.scss"],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class WuiButtonComponent {
-  readonly color = input<"primary" | "accent" | "warn">("primary");
-  readonly size = input<"small" | "medium" | "large">("medium");
-  readonly full = input(false, { transform: booleanAttribute });
-  readonly rounded = input(false, { transform: booleanAttribute });
-  readonly disabled = input(false, { transform: booleanAttribute });
-  readonly appearance = input<WuiButtonAppearance>("flat");
-  readonly type = input<"button" | "submit" | "reset">("button");
-}
-`;
-  }
+  const jsDocComment = buildJsDocComment(context.artifactDescription);
 
   if (context.type === "component") {
     return `import { ChangeDetectionStrategy, Component } from "@angular/core";
 
+${jsDocComment}
 @Component({
-  selector: "${context.selectorTagName}",
-  standalone: true,
-  host: { class: "block" },
-  template: \`<section class="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-700">${context.selectorTagName} works.</section>\`,
-  styleUrls: ["./${context.baseName}.component.scss"],
+  selector: "${context.componentSelectorExpression}",
+  host: { class: "" },
+  template: \`<ng-content />\`,
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ${context.artifactClassName} {}
@@ -395,6 +365,7 @@ export class ${context.artifactClassName} {}
   if (context.type === "directive") {
     return `import { Directive, input } from "@angular/core";
 
+${jsDocComment}
 @Directive({
   selector: "[${context.selectorCamelName}]",
   standalone: true,
@@ -408,6 +379,7 @@ export class ${context.artifactClassName} {
   return `import type { PipeTransform } from "@angular/core";
 import { Pipe } from "@angular/core";
 
+${jsDocComment}
 @Pipe({
   name: "${context.selectorCamelName}",
   standalone: true,
@@ -420,168 +392,7 @@ export class ${context.artifactClassName} implements PipeTransform {
 `;
 }
 
-function buildComponentStyleTemplate(context) {
-  if (context.baseName === "button") {
-    return `:host {
-  --button-color: #fff;
-  position: relative;
-
-  &[data-appearance="flat"],
-  &[data-appearance="fab"] {
-    background-color: var(--button-background);
-    color: var(--button-color);
-
-    &:hover::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.1;
-      pointer-events: none;
-      content: "";
-      background-color: black;
-    }
-  }
-
-  &[data-appearance="basic"],
-  &[data-appearance="stroked"],
-  &[data-appearance="icon"],
-  &[data-appearance="icon-stroked"] {
-    background-color: transparent;
-    color: var(--button-background);
-
-    &:hover::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.1;
-      pointer-events: none;
-      content: "";
-      background-color: var(--button-background);
-    }
-  }
-
-  &[data-appearance="stroked"],
-  &[data-appearance="icon-stroked"] {
-    border: 1px solid currentColor;
-  }
-
-  &[data-color="primary"] {
-    --button-background: var(--primary-color);
-  }
-
-  &[data-color="accent"] {
-    --button-background: var(--accent-color);
-  }
-
-  &[data-color="warn"] {
-    --button-background: var(--warn-color);
-  }
-
-  &[data-size="small"] {
-    &:not([data-appearance="icon"]):not([data-appearance="icon-stroked"]):not(
-        [data-appearance="fab"]
-      ) {
-      padding: 0.25rem 0.75rem;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-    }
-
-    &[data-appearance="icon"],
-    &[data-appearance="icon-stroked"],
-    &[data-appearance="fab"] {
-      padding: 0.25rem;
-    }
-
-    &[data-rounded="true"] {
-      border-radius: 0.5rem;
-    }
-  }
-
-  &[data-size="medium"] {
-    &:not([data-appearance="icon"]):not([data-appearance="icon-stroked"]):not(
-        [data-appearance="fab"]
-      ) {
-      padding: 0.5rem 1rem;
-    }
-
-    &[data-appearance="icon"],
-    &[data-appearance="icon-stroked"],
-    &[data-appearance="fab"] {
-      padding: 0.5rem;
-    }
-
-    &[data-rounded="true"] {
-      border-radius: 1rem;
-    }
-  }
-
-  &[data-size="large"] {
-    &:not([data-appearance="icon"]):not([data-appearance="icon-stroked"]):not(
-        [data-appearance="fab"]
-      ) {
-      padding: 0.5rem 1.25rem;
-      font-size: 1.5rem;
-      line-height: 2rem;
-    }
-
-    &[data-appearance="icon"],
-    &[data-appearance="icon-stroked"],
-    &[data-appearance="fab"] {
-      padding: 0.625rem;
-    }
-
-    &[data-rounded="true"] {
-      border-radius: 1rem;
-    }
-  }
-
-  &[data-disabled="true"] {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-}
-`;
-  }
-
-  return `:host {
-  display: block;
-}
-`;
-}
-
 function buildArtifactSpecTemplate(context) {
-  if (context.type === "component" && context.baseName === "button") {
-    return `import { Component } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
-import { describe, expect, it } from "vitest";
-import { ${context.artifactClassName} } from "./${context.artifactFileStem}";
-
-@Component({
-  imports: [${context.artifactClassName}],
-  template: \`<button wui-button>Click me</button>\`,
-})
-class TestHostComponent {}
-
-describe("${context.artifactClassName}", () => {
-  it("renders on a button host", async () => {
-    await TestBed.configureTestingModule({
-      imports: [TestHostComponent],
-    }).compileComponents();
-
-    const fixture = TestBed.createComponent(TestHostComponent);
-    fixture.detectChanges();
-
-    const hostElement = fixture.nativeElement.querySelector("button");
-    expect(hostElement).toBeTruthy();
-  });
-});
-`;
-  }
-
   if (context.type === "component") {
     return `import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";
@@ -672,6 +483,7 @@ function buildNgDocPageTemplate(context) {
       "  playgrounds: {",
       `    ${context.playgroundName}: {`,
       `      target: ${context.artifactClassName},`,
+      `      selectors: "${context.playgroundSelector}",`,
       '      template: "<ng-doc-selector>Preview</ng-doc-selector>",',
       "    },",
       "  },",
@@ -706,29 +518,15 @@ export default ${context.categoryClassName};
 
 function buildDemoTemplate(context) {
   if (context.type === "component") {
-    const buttonDemoTemplate = `
-<div class="ng-demo">
-  <section class="grid gap-3">
-    <h3 class="m-0 text-2xl">Button demo</h3>
-    <div class="flex flex-wrap gap-3">
-      <button wui-button>Default</button>
-      <button wui-button color="accent">Accent</button>
-      <button wui-button color="warn" appearance="stroked">Warn</button>
-      <button wui-button disabled>Disabled</button>
-    </div>
-  </section>
-</div>`;
-
-    const genericDemoTemplate = `
+    const templateLiteral = JSON.stringify(
+      `
 <div class="ng-demo">
   <section class="grid gap-3">
     <h3 class="m-0 text-2xl">${toTitleCase(context.baseName)} demo</h3>
-    <${context.selectorTagName} />
+    <${context.playgroundSelector}>Preview</${context.playgroundSelector}>
   </section>
-</div>`;
-    const templateLiteral = JSON.stringify(
-      (context.baseName === "button" ? buttonDemoTemplate : genericDemoTemplate)
-        .trim(),
+</div>
+`.trim(),
     );
 
     return `import { ChangeDetectionStrategy, Component } from "@angular/core";
@@ -804,6 +602,10 @@ function buildTabsIndexTemplate(context) {
   const apiLabel = `${context.artifactClassName}`;
 
   if (context.type === "component") {
+    const selectorsList = context.componentSelectors
+      .map((selector) => `- \`${selector}\``)
+      .join("\n");
+
     return `---
 title: Overview
 keyword: ${overviewName}
@@ -817,6 +619,9 @@ To learn more about the technical aspect of this ${typeLabel}, check the API doc
 
 ## Demo 👀
 {{ NgDocActions.demo("${context.demoClassName}") }}
+
+## Selectors 🧩
+${selectorsList}
 
 ## Playground 🕹️
 {{ NgDocActions.playground("${context.playgroundName}") }}
@@ -842,26 +647,14 @@ To learn more about the technical aspect of this ${typeLabel}, check the API doc
 function buildTabsSourcesTemplate(context) {
   const sourcesName = `${context.keywordBase}Sources`;
 
-  const sourceBlocks = [
-    `\`\`\`typescript group="comp" file="${context.artifactSourceRelativePath}" name="${context.artifactFileStem}.ts"`,
-    "```",
-  ];
-
-  if (context.type === "component") {
-    sourceBlocks.push(
-      "",
-      `\`\`\`scss group="comp" file="${context.artifactStyleRelativePath}" name="${context.baseName}.component.scss"`,
-      "```",
-    );
-  }
-
-return `---
+  return `---
 title: Sources
 route: sources
 keyword: ${sourcesName}
 ---
 
-${sourceBlocks.join("\n")}
+\`\`\`typescript group="comp" file="${context.artifactSourceRelativePath}" name="${context.artifactFileStem}.ts"
+\`\`\`
 `;
 }
 
@@ -876,7 +669,7 @@ function buildTabsRequirementsTemplate(context) {
     pipe: "This is a standalone pipe that needs no extra dependency. Import it directly from `@wui`.",
   };
 
-return `---
+  return `---
 title: Requirements
 route: requirements
 keyword: ${requirementsName}
@@ -991,6 +784,28 @@ function normalizeName(value) {
   return normalized;
 }
 
+function normalizeDescription(value) {
+  if (!value) {
+    return undefined;
+  }
+
+  const normalized = value.trim().replace(/\s+/g, " ");
+
+  return normalized || undefined;
+}
+
+function buildDefaultDescription(type) {
+  return `TODO: Add a description for this ${type}.`;
+}
+
+function buildJsDocComment(description) {
+  const sanitizedDescription = description.replace(/\*\//g, "*\\/");
+
+  return `/**
+ * ${sanitizedDescription}
+ */`;
+}
+
 function isKebabCase(value) {
   return /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value);
 }
@@ -1055,11 +870,14 @@ function printUsage() {
 Usage:
   pnpm ws:generate:wui <type> <name>
   pnpm ws:generate:wui --type=<component|directive|pipe> --name=<kebab-name>
+  pnpm ws:generate:wui --type=<component|directive|pipe> --name=<kebab-name> --description="..."
 
 Examples:
   pnpm ws:generate:wui component button
   pnpm ws:generate:wui directive tooltip
   pnpm ws:generate:wui pipe truncate-text
+  pnpm ws:generate:wui component button --description="Primary action button"
+  pnpm ws:generate:wui directive tooltip --description="Adds hover interactions."
   pnpm ws:generate:wui component button --force
 `);
 }
