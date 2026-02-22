@@ -13,6 +13,17 @@
 - Functions should never be longer than 40 lines, and condition shouldn't be nested more than 3 times per function. Extract in reusable functions if needed.
 - Aliases should only be used to import from EXTERNAL modules, not from internal module. In this case, use relative imports.
 - Always prefer `type` over `interface`. Use `interface` only when needed (declaration merging or property overrides).
+- Use workspace generators first to create code (modules, components, directives, pipes, icons, docs) instead of creating files manually.
+- Manual generation is forbidden unless there is an explicit contrary request from the task author.
+- If a need is not covered by an existing generator, create or evolve a generator first, then use it instead of bypassing the workflow.
+- Examples: `pnpm ws:generate:module`, `pnpm ws:generate:icon`, `pnpm ws:generate:wui` (when available).
+
+## Package Script Naming
+
+- All package scripts must follow: `<app-name>:<action>:<optional>`.
+- `app-name` is a short app/workspace key (examples: `grm-ui`, `grm-api`, `wui-docs`, `ws`).
+- `action` should describe intent (`serve`, `build`, `test`, `generate`, ...).
+- `optional` is used for variants (examples: `dev`, `prod`, `icons-preview`).
 
 ## Code Quality
 
@@ -54,11 +65,28 @@
 - In API schemas, keep `toDto(...)` and add `is<Module>(value)` directly below it as a type guard narrowing to the singular entity type.
 - Schema naming example (expected): `UsersSchema` + `UserEntitySchema` + `UserEntity` + `isUsers(value): value is UserEntity`.
 
+## WUI NgDoc Conventions
+
+- NgDoc source of truth for WUI is `libs/ui/wui/src` (configured by `apps/wui-docs/ng-doc.config.ts`).
+- Do not add WUI NgDoc pages in `apps/wui-docs/src`; this app is only the shell and will not populate sidebar content from there.
+- Every documented WUI artifact must keep this structure:
+  - `libs/ui/wui/src/lib/<type>s/<name>/doc/ng-doc.page.ts`
+  - `libs/ui/wui/src/lib/<type>s/<name>/doc/tabs/index.md`
+  - `libs/ui/wui/src/lib/<type>s/<name>/doc/tabs/sources.md`
+  - `libs/ui/wui/src/lib/<type>s/<name>/doc/tabs/requirements.md`
+- Do not create category overview pages (`libs/ui/wui/src/lib/<type>s/doc/ng-doc.page.ts`); categories must only expand to their child artifact pages.
+- Every WUI NgDoc page must set `category` and import it from `../../ng-doc.category`.
+- Category files must live at `libs/ui/wui/src/lib/<type>s/ng-doc.category.ts` and use plural titles (`Components`, `Directives`, `Pipes`, etc.).
+- Do not add top-level markdown headings (`# ...`) in NgDoc page/tab markdown files; page/tab titles are already rendered by NgDoc.
+- Use `pnpm ws:generate:wui` to generate artifacts and docs, instead of creating NgDoc files manually.
+
 ## Angular
 
 - Signal all the way, rxjs is now optional; should only be used when no other choice (advanced `event based` flows)
 - Keep logic outside of dumb components (services or isolated functions - make it reusable when possible)
 - When creating a new component, service, pipe or directive, always follow layout defined in `/.vscode/shared.code-snippets`
+- Always use Tailwind utility classes first for UI styling. Plain CSS should be a last resort.
+- If the same Tailwind utility groups repeat structurally, create semantic classes and compose them with `@apply`.
 
 ### Component
 

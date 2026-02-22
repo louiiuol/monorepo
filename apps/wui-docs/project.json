@@ -1,0 +1,104 @@
+{
+  "name": "wui-docs",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/wui-docs/src",
+  "tags": ["runtime:web"],
+  "targets": {
+    "build": {
+      "executor": "@ng-doc/builder:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/wui-docs",
+        "browser": "apps/wui-docs/src/main.ts",
+        "tsConfig": "apps/wui-docs/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/wui-docs/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@ng-doc/ui-kit/assets",
+            "output": "assets/ng-doc/ui-kit"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@ng-doc/app/assets",
+            "output": "assets/ng-doc/app"
+          },
+          {
+            "glob": "**/*",
+            "input": "ng-doc/wui-docs/assets",
+            "output": "assets/ng-doc"
+          }
+        ],
+        "styles": [
+          "node_modules/@ng-doc/app/styles/global.css",
+          "apps/wui-docs/src/styles.css"
+        ],
+        "ngDoc": {
+          "config": "apps/wui-docs/ng-doc.config.ts"
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@ng-doc/builder:dev-server",
+      "options": {
+        "buildTarget": "wui-docs:build",
+        "port": 4201,
+        "ngDoc": {
+          "config": "apps/wui-docs/ng-doc.config.ts"
+        }
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "wui-docs:build:production"
+        },
+        "development": {
+          "buildTarget": "wui-docs:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "wui-docs:build",
+        "port": 4201,
+        "staticFilePath": "dist/apps/wui-docs/browser",
+        "spa": true
+      }
+    }
+  }
+}

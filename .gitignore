@@ -43,5 +43,6 @@ Thumbs.db
 .nx/workspace-data
 
 .angular
+/ng-doc
 
 __screenshots__/

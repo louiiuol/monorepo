@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/** Variables colors */
+:root {
+  --primary-color: #2997c6;
+  --accent-color: #ed7f8d;
+  --warn-color: #ff7268;
+}
+
+/** Demo Styles */
+.ng-demo {
+  @apply relative flex flex-col items-start justify-start gap-4 divide-y-2 divide-gray-200 p-6;
+  & > section {
+    @apply mt-3 mb-6 flex flex-wrap items-center justify-start p-4;
+    h3 {
+      @apply mb-3 w-full text-2xl;
+    }
+    & > .examples-container {
+      @apply my-3 flex w-full;
+      & > h2 {
+        @apply inline-flex w-36 items-center text-lg font-semibold;
+      }
+      & > .examples-list {
+        @apply inline-flex flex-wrap items-center gap-3;
+      }
+    }
+  }
+}

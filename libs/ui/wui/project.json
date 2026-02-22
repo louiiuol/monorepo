@@ -1,0 +1,13 @@
+{
+  "name": "wui",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/wui/src",
+  "prefix": "wui",
+  "projectType": "library",
+  "tags": ["scope:ui", "layer:ui", "runtime:web"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
