@@ -17,8 +17,8 @@ pnpm ws:generate:module <module-name> --layers=shared,api,ui
 - Nx projects per selected layer.
 - Standard file/folder structure.
 - Base tests.
-- TS path aliases in `tsconfig.base.json`.
-- Vitest aliases in `vitest.libs.config.mts`.
+- TS path aliases in [`tsconfig.base.json`](../tsconfig.base.json).
+- Vitest aliases in [`vitest.libs.config.mts`](../vitest.libs.config.mts).
 - Test targets in project configs.
 
 ## UI Defaults
@@ -33,4 +33,4 @@ pnpm ws:generate:module <module-name> --layers=shared,api,ui
 - Behavior symbols keep module naming: `UsersProvider`, `UsersRepository`, `UsersService`
 - Type symbols are singular: `UserDto`, `UserId`, `UserEntity`, `UserViewEntity`
 
-See `RULES.md` for full constraints.
+See [`RULES.md`](../RULES.md) for full constraints.

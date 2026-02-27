@@ -28,6 +28,6 @@ tools/
 
 ## Dependency Direction
 
-- Respect Nx boundaries and project tags from `eslint.config.mjs`.
+- Respect Nx boundaries and project tags from [`eslint.config.mjs`](../eslint.config.mjs).
 - Keep imports relative inside a module.
 - Use aliases for cross-module imports only.

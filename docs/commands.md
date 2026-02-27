@@ -6,6 +6,9 @@
 pnpm ws:generate:module
 pnpm ws:generate:wui
 pnpm ws:generate:icon
+pnpm ws:validate:publish
+pnpm ws:setup:quality-ai
+pnpm ws:version:bump -- --project <project-name> --type patch --message "<summary>"
 pnpm ws:serve:icons-preview
 pnpm grm:serve
 pnpm grm-ui:serve
@@ -28,6 +31,13 @@ pnpm wui-docs:build:prod
 pnpm ws:generate:wui component surface-card
 pnpm ws:generate:wui directive autofocus
 pnpm ws:generate:wui pipe money-format
+```
+
+## Project Versioning
+
+```bash
+pnpm ws:version:bump -- --project gourmy-api --type patch --message "Update health route contract"
+pnpm ws:version:bump -- --project shared-trpc --type minor --message "Add new public procedure"
 ```
 
 ## Nx Common Commands

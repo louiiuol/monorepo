@@ -23,11 +23,11 @@ npx nx run-many -t test --projects=<project-list>
 
 ## Linting Rules
 
-- Root ESLint config is authoritative: `eslint.config.mjs`.
-- Local custom rules are mandatory: `eslint-local-rules.cjs`.
+- Root ESLint config is authoritative: [`eslint.config.mjs`](../eslint.config.mjs).
+- Local custom rules are mandatory: [`eslint-local-rules.cjs`](../eslint-local-rules.cjs).
 - `this` is forbidden in repository/provider object methods.
 
 ## Naming and Structure
 
-- Follow module conventions from `RULES.md`.
+- Follow module conventions from [`RULES.md`](../RULES.md).
 - Keep file names in kebab-case.
