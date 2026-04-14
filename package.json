@@ -17,9 +17,13 @@
     "grm-api:serve:prod": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx serve gourmy-api --configuration=production",
     "grm-api:build": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx build gourmy-api --configuration=development",
     "grm-api:build:prod": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx build gourmy-api --configuration=production",
+    "grm-api:docs:generate": "node tools/docs/generate-trpc-api-reference.mjs",
+    "ws:version:bump": "node tools/quality/bump-project-version.mjs",
     "wui-docs:serve": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx serve wui-docs --configuration=development",
     "wui-docs:build": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx build wui-docs --configuration=development",
-    "wui-docs:build:prod": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx build wui-docs --configuration=production"
+    "wui-docs:build:prod": "NX_DAEMON=false NX_DAEMON_SOCKET_DIR=/tmp/nx-tmp NX_SOCKET_DIR=/tmp/nx-tmp nx build wui-docs --configuration=production",
+    "ws:validate:publish": "node tools/quality/validate-publish.mjs",
+    "ws:setup:quality-ai": "node tools/quality/setup-ai-integrations.mjs"
   },
   "private": true,
   "devDependencies": {

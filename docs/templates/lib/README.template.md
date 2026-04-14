@@ -4,7 +4,7 @@
 
 - Owner: <team-or-person>
 - Status: planned | active | deprecated
-- Source path: [`libs/<domain>/<lib-name>`](../..)
+- Source path: [`libs/<domain>/<lib-name>`](..)
 - Documentation path: [`libs/<domain>/<lib-name>/docs`](./)
 
 ## Purpose

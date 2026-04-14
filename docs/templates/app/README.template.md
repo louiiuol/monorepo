@@ -5,7 +5,7 @@
 - Owner: <team-or-person>
 - Status: planned | active | deprecated
 - Runtime: web | node | worker | e2e
-- Source path: [`apps/<app-name>`](../..)
+- Source path: [`apps/<app-name>`](..)
 - Documentation path: [`apps/<app-name>/docs`](./)
 
 ## Purpose

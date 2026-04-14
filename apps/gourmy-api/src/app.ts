@@ -1,23 +1,25 @@
-import * as trpcExpress from '@trpc/server/adapters/express';
-import express from 'express';
-import { appRouter } from '@shared/trpc';
+import { appRouter } from "@shared/trpc";
+import * as trpcExpress from "@trpc/server/adapters/express";
+import express from "express";
 
-export function getRootPayload() {
-  return { message: 'Hello API' };
-}
-
+/**
+ * Creates and configures the Express application instance.
+ * Usage: called by the server bootstrap to expose TRPC and root routes.
+ * Limits: wires only `/trpc` and `/hello` routes.
+ * @returns Configured Express app.
+ */
 export function createApp() {
   const app = express();
 
   app.use(
-    '/trpc',
+    "/trpc",
     trpcExpress.createExpressMiddleware({
       router: appRouter,
-    })
+    }),
   );
 
-  app.get('/', (_req, res) => {
-    res.send(getRootPayload());
+  app.get("/hello", (_req, res) => {
+    res.send(() => ({ message: "Hello API" }));
   });
 
   return app;

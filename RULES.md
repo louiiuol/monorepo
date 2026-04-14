@@ -16,6 +16,10 @@
 - Use workspace generators first to create code (modules, components, directives, pipes, icons, docs) instead of creating files manually.
 - Manual generation is forbidden unless there is an explicit contrary request from the task author.
 - If a need is not covered by an existing generator, create or evolve a generator first, then use it instead of bypassing the workflow.
+- Documentation must be written and maintained as close as possible to the implementation it describes.
+- In Markdown docs, repository paths should be rendered as clickable links.
+- Every app/lib must keep project-scoped versioning artifacts under its docs folder: `version.json`, `versioning.md`, and `changelog.md`.
+- Any behavior change in `apps/*` or `libs/*` must update project version + changelog (recommended command: `pnpm ws:version:bump -- --project <name> --type patch --message "<summary>"`).
 - Examples: `pnpm ws:generate:module`, `pnpm ws:generate:icon`, `pnpm ws:generate:wui` (when available).
 
 ## Package Script Naming
@@ -59,6 +63,7 @@
 - Do not write empty/placeholder documentation (`TODO`, `TBD`, `coming soon`) in committed code.
 - JSDoc must describe behavior, not restate the TypeScript type without added meaning.
 - Any behavioral change in a touched symbol must update its JSDoc in the same commit.
+- JSDoc must always be written in English (descriptions, usage notes, limits, and examples).
 
 ## Testing & Coverage
 
@@ -70,7 +75,7 @@
 
 ## Linting
 
-- Always follow ESLint rules defined at workspace root in `eslint.config.mjs` (including custom local rules from `eslint-local-rules.cjs`).
+- Always follow ESLint rules defined at workspace root in [`eslint.config.mjs`](./eslint.config.mjs) (including custom local rules from [`eslint-local-rules.cjs`](./eslint-local-rules.cjs)).
 - Respect module boundaries (`@nx/enforce-module-boundaries`) and dependency tags; do not bypass architecture constraints.
 - In repositories/providers (plain objects), `this` is forbidden and enforced by `local-rules/no-this-in-object-methods`.
 - Keep type imports consistent (`@typescript-eslint/consistent-type-imports`) and avoid lint suppressions unless documented and justified.
@@ -92,8 +97,8 @@
 
 ## WUI NgDoc Conventions
 
-- NgDoc source of truth for WUI is `libs/ui/wui/src` (configured by `apps/wui-docs/ng-doc.config.ts`).
-- Do not add WUI NgDoc pages in `apps/wui-docs/src`; this app is only the shell and will not populate sidebar content from there.
+- NgDoc source of truth for WUI is [`libs/ui/wui/src`](./libs/ui/wui/src) (configured by [`apps/wui-docs/ng-doc.config.ts`](./apps/wui-docs/ng-doc.config.ts)).
+- Do not add WUI NgDoc pages in [`apps/wui-docs/src`](./apps/wui-docs/src); this app is only the shell and will not populate sidebar content from there.
 - Every documented WUI artifact must keep this structure:
   - `libs/ui/wui/src/lib/<type>s/<name>/doc/ng-doc.page.ts`
   - `libs/ui/wui/src/lib/<type>s/<name>/doc/tabs/index.md`

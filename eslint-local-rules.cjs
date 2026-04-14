@@ -75,6 +75,8 @@ module.exports = {
           "JSDoc for {{kind}} '{{name}}' must include usage context (for example a 'Usage' section or '@example').",
         missingLimits:
           "JSDoc for {{kind}} '{{name}}' must include limits/constraints.",
+        nonEnglishJSDoc:
+          "JSDoc for {{kind}} '{{name}}' must be written in English.",
         missingParams:
           "JSDoc for {{kind}} '{{name}}' must include one @param per parameter (expected {{expected}}, found {{actual}}).",
         missingReturns:
@@ -83,9 +85,13 @@ module.exports = {
     },
     create(context) {
       const sourceCode = context.sourceCode ?? context.getSourceCode();
-      const usagePattern = /(@example\b|@usage\b|(^|\n)\s*usage\b|(^|\n)\s*utilisation\b)/i;
+      const usagePattern = /(@example\b|@usage\b|(^|\n)\s*usage\b)/i;
       const limitsPattern =
-        /(@limits?\b|@constraints?\b|(^|\n)\s*limits?\b|(^|\n)\s*constraints?\b|(^|\n)\s*restrictions?\b|(^|\n)\s*limites?\b|(^|\n)\s*contraintes?\b)/i;
+        /(@limits?\b|@constraints?\b|(^|\n)\s*limits?\b|(^|\n)\s*constraints?\b|(^|\n)\s*restrictions?\b)/i;
+      const nonEnglishCharactersPattern = /[àâäæçéèêëîïôœùûüÿ]/i;
+      const nonEnglishWordsPattern =
+        /\b(utilisation|utiliser|limites?|contraintes?|fran[cç]ais|aucune|donn[ée]es|requ[êe]te|r[ée]ponse|retourne|d[ée]finit)\b/i;
+      const exportedVariableNames = getExportedVariableNames();
 
       function report(node, messageId, data) {
         context.report({ node, messageId, data });
@@ -243,6 +249,13 @@ module.exports = {
           report(node, "missingLimits", { kind, name });
         }
 
+        if (
+          nonEnglishCharactersPattern.test(jsdocText) ||
+          nonEnglishWordsPattern.test(jsdocText)
+        ) {
+          report(node, "nonEnglishJSDoc", { kind, name });
+        }
+
         return jsdocText;
       }
 
@@ -274,11 +287,65 @@ module.exports = {
         }
 
         const parentType = node.parent?.type;
-        return (
+        const isLoopVariable =
           parentType === "ForStatement" ||
           parentType === "ForInStatement" ||
           parentType === "ForOfStatement"
+
+        if (isLoopVariable) {
+          return true;
+        }
+
+        if (!isTopLevelVariableDeclaration(node)) {
+          return true;
+        }
+
+        return !isExportedVariableDeclaration(node);
+      }
+
+      function isTopLevelVariableDeclaration(node) {
+        const parentType = node.parent?.type;
+        return parentType === "Program" || parentType === "ExportNamedDeclaration";
+      }
+
+      function isExportedVariableDeclaration(node) {
+        if (node.parent?.type === "ExportNamedDeclaration") {
+          return true;
+        }
+
+        const declaredNames = node.declarations.flatMap((declaration) =>
+          getBindingNames(declaration.id),
         );
+
+        return declaredNames.some((name) => exportedVariableNames.has(name));
+      }
+
+      function getExportedVariableNames() {
+        const names = new Set();
+        const programBody = sourceCode.ast?.body ?? [];
+
+        for (const statement of programBody) {
+          if (statement.type !== "ExportNamedDeclaration") {
+            continue;
+          }
+
+          const declaration = statement.declaration;
+          if (declaration?.type === "VariableDeclaration") {
+            for (const declarator of declaration.declarations) {
+              for (const name of getBindingNames(declarator.id)) {
+                names.add(name);
+              }
+            }
+          }
+
+          for (const specifier of statement.specifiers ?? []) {
+            if (specifier.type === "ExportSpecifier" && specifier.local?.type === "Identifier") {
+              names.add(specifier.local.name);
+            }
+          }
+        }
+
+        return names;
       }
 
       return {

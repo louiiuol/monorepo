@@ -16,6 +16,24 @@ pnpm ws:validate:publish
 - Runs test targets for impacted projects (`test`, fallback `e2e`).
 - Generates a consolidated report: [`tmp/quality/validate-publish-report.md`](../tmp/quality/validate-publish-report.md).
 
+## Versioning Flow (Automatic)
+
+When source code changes in an app/lib project (`apps/*` or `libs/*`), `ws:validate:publish` applies this flow per impacted project:
+
+1. Ensures docs-level versioning files exist:
+   - `docs/version.json`
+   - `docs/versioning.md`
+   - `docs/changelog.md`
+2. Checks whether `docs/version.json` and `docs/changelog.md` are included in the current change set.
+3. If missing and auto-fix is enabled (default):
+   - bumps project semantic version with a `patch` increment in `docs/version.json`,
+   - appends a new entry in `docs/changelog.md` for the current date and touched source files.
+4. Re-evaluates documentation checks and continues with tests.
+
+With `--no-doc-autofix`, missing version/changelog updates are reported as blocking issues instead of being auto-generated.
+
+The command also prints the full report directly in terminal logs and writes the same content to [`tmp/quality/validate-publish-report.md`](../tmp/quality/validate-publish-report.md).
+
 ## Options
 
 - `--staged`: check staged files only.

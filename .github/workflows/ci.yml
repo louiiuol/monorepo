@@ -40,6 +40,8 @@ jobs:
        
       - run: pnpm install --frozen-lockfile
 
+      - name: Validate publish quality gates
+        run: pnpm run ws:validate:publish
 
       # Prepend any command with "nx record --" to record its logs to Nx Cloud
       # - run: pnpm exec nx record -- echo Hello World
